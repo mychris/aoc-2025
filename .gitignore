@@ -113,7 +113,7 @@ $RECYCLE.BIN/
 inputs/*
 !inputs/.gitkeep
 
-# perf
+vgcore*
 perf.data*
 
 # other

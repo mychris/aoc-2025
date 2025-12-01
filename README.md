@@ -32,6 +32,7 @@ examples, no input is required.
 
 # Links
 
+* https://odin-lang.org/
 * https://adventofcode.com/2025
 
 # License
