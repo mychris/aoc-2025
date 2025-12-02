@@ -28,7 +28,7 @@ parsing and invokes the solver for the respective day(s).  It requires the
 For each day, one file is present in the `aoc2025` package.  Each day
 implements a `run` and an `example` function.  `run` expects the input of the
 problem as a string and prints the result to `stdout`.  To run the provided
-examples, no input is required.
+examples, input files are already available in the `inputs` directory.
 
 # Links
 

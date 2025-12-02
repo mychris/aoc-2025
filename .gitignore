@@ -110,11 +110,13 @@ $RECYCLE.BIN/
 *.lnk
 
 # AOC input files
-inputs/*
+inputs/day*
 !inputs/.gitkeep
 
 vgcore*
 perf.data*
+*.perf
+*.svg
 
 # other
 *.patch

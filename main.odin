@@ -17,6 +17,7 @@ DaySpec :: struct {
 
 day_specs: []DaySpec = []DaySpec {
 	{"Secret Entrance", string(#load("inputs/day01.txt")), lib.day01_run, lib.day01_example},
+	{"Gift Shop", string(#load("inputs/day02.txt")), lib.day02_run, lib.day02_example},
 }
 
 runner :: proc(day: int, run_example: bool) {
