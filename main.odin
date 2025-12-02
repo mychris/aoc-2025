@@ -1,48 +1,77 @@
+// SPDX-License-Identifier: MIT License
 package aoc2025
 
 import "core:flags"
 import "core:fmt"
 import "core:mem"
 import "core:os"
+import "core:strconv"
+import "core:strings"
 import "core:time"
+import "core:unicode"
 
 import "lib"
 
 DaySpec :: struct {
-	name:    string,
-	input:   string,
-	solve:   lib.DayRun,
-	example: lib.DayExample,
+	day:   int,
+	name:  string,
+	solve: lib.DayRun,
 }
 
-day_specs: []DaySpec = []DaySpec {
-	{"Secret Entrance", string(#load("inputs/day01.txt")), lib.day01_run, lib.day01_example},
-	{"Gift Shop", string(#load("inputs/day02.txt")), lib.day02_run, lib.day02_example},
+DayReq :: struct {
+	day:   int,
+	name:  string,
+	fun:   lib.DayRun,
+	input: string,
 }
 
-runner :: proc(day: int, run_example: bool) {
-	arena: mem.Dynamic_Arena
-	mem.dynamic_arena_init(&arena)
-	defer mem.dynamic_arena_destroy(&arena)
-	allocator := mem.dynamic_arena_allocator(&arena)
-	spec := day_specs[day - 1]
-	fmt.printf("Day %d: %s ", day, spec.name)
-	if run_example {
-		spec.example(allocator)
-	} else {
-		spec.solve(spec.input, allocator)
+/* Expects the files inputs/dayXX.txt and inpust/example_dayXX.txt
+ * where XX is the number of the day with a leading zero.
+ * E.g. inputs/day01.txt, inputs/example_day05.txt
+ */
+inputs := #load_directory("inputs/")
+
+day_specs := []DaySpec{{1, "Secret Entrance", lib.day01_run}, {2, "Gift Shop", lib.day02_run}}
+
+input_for_day :: proc(day: int, example: bool) -> string {
+	for &input in inputs {
+		name := input.name
+		// check the prefix and remove it
+		if example && strings.has_prefix(name, "example_day") {
+			name = name[len("example_day"):]
+		} else if !example && strings.has_prefix(name, "day") {
+			name = name[len("day"):]
+		} else {
+			continue
+		}
+		// check the suffix and remove it
+		if strings.has_suffix(name, ".txt") {
+			name = name[:len(name) - len(".txt")]
+		} else {
+			continue
+		}
+		// now, only the number with 0 prefix must be left
+		if len(name) != 2 || !unicode.is_digit(rune(name[0])) || !unicode.is_digit(rune(name[1])) {
+			continue
+		}
+		d1, _ := strconv.digit_to_int(rune(name[0]))
+		d2, _ := strconv.digit_to_int(rune(name[1]))
+		if day == d1 * 10 + d2 {
+			return string(input.data)
+		}
 	}
+	return ""
 }
 
-run :: proc(days: []int, run_examples: bool) {
+run :: proc(days: []DayReq) {
 	sw: time.Stopwatch
 	time.stopwatch_start(&sw)
-	for day in days {
-		if (day <= 0 || day > len(day_specs)) {
-			fmt.eprintln("ERROR, invalid day")
-		} else {
-			runner(day, run_examples)
-		}
+	for &day in days {
+		arena: mem.Dynamic_Arena
+		mem.dynamic_arena_init(&arena)
+		defer mem.dynamic_arena_destroy(&arena)
+		a1, a2 := day.fun(day.input, mem.dynamic_arena_allocator(&arena))
+		fmt.printf("Day %d: %s [ %v, %v ]\n", day.day, day.name, a1, a2)
 	}
 	time.stopwatch_stop(&sw)
 	dur := time.stopwatch_duration(sw)
@@ -60,11 +89,25 @@ main :: proc() {
 	style: flags.Parsing_Style = .Odin
 	flags.parse_or_exit(&args, os.args, style)
 
-	if (len(args.day) == 0) {
-		for idx := 0; idx < len(day_specs); idx += 1 {
-			append(&args.day, idx + 1)
+	// In case no days are given, populate with all available days
+	if len(args.day) == 0 {
+		for &spec in day_specs {
+			append(&args.day, spec.day)
 		}
 	}
 
-	run(args.day[:], args.example)
+	// Create the request array to be processed
+	request := make([dynamic]DayReq, 0, len(args.day))
+	defer delete(request)
+	for d in args.day {
+		if d <= 0 || d > len(day_specs) {
+			fmt.eprintf("%s: invalid day: %v\n", os.args[0], d)
+			os.exit(1)
+		}
+		spec := &day_specs[d - 1]
+		input_str: string = input_for_day(spec.day, args.example)
+		append(&request, DayReq{spec.day, spec.name, spec.solve, input_str})
+	}
+
+	run(request[:])
 }

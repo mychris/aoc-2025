@@ -1,11 +1,11 @@
+// SPDX-License-Identifier: MIT License
 package lib
 
 import "base:intrinsics"
 import "core:mem"
 import "core:strconv"
 
-DayRun :: proc(input: string, allocator: mem.Allocator)
-DayExample :: proc(allocator: mem.Allocator)
+DayRun :: proc(input: string, allocator: mem.Allocator) -> (i64, i64)
 
 parse_int_unsafe :: proc(s: string) -> int {
 	i, ok := strconv.parse_int(s)
@@ -19,9 +19,7 @@ parse_uint_unsafe :: proc(s: string) -> uint {
 	return i
 }
 
-count_digits_base_10 :: proc "contextless" (
-	i: $T,
-) -> uint where intrinsics.type_is_integer(T) &&
+count_digits_base_10 :: proc "contextless" (i: $T) -> uint where intrinsics.type_is_integer(T),
 	intrinsics.type_is_unsigned(T) {
 	if i < 10 {return 1}
 	if i < 100 {return 2}

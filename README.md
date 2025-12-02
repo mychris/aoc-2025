@@ -20,15 +20,21 @@ Flags:
         -example              | Run the example instead of the input
 ```
 
-The file `main.odin` implements a small entry point which handles argument 
-parsing and invokes the solver for the respective day(s).  It requires the
-`inputs` directory to be populated with input files for each day, like
-`inputs/day01.txt`.  See the `main.odin` file for all input file names.
+The file `main.odin` implements a small entry point which handles
+argument parsing and invokes the solver for the respective day(s).  It
+requires the `inputs` directory to be populated with input files for
+each day, like `inputs/day01.txt` and `inputs/example_day03.txt`.  See
+the `main.odin` file for all input file names.
 
-For each day, one file is present in the `aoc2025` package.  Each day
-implements a `run` and an `example` function.  `run` expects the input of the
-problem as a string and prints the result to `stdout`.  To run the provided
-examples, input files are already available in the `inputs` directory.
+For each day, one file is present in the `lib` package.  Each day
+implements a `run` function.  `run` expects the input of the problem
+as a string and returns the two computed results.  For memory
+management, the `run` function receives an allocator which can be used
+to allocate memory.  All memory will be deallocated after the result
+is computed.
+
+If there is no input for the problem of a certain day, the empty
+string is used for its input, and no solution will be computed.
 
 # Links
 

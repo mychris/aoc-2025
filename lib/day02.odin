@@ -1,9 +1,7 @@
+// SPDX-License-Identifier: MIT License
 package lib
 
-import "core:fmt"
-import "core:math"
 import "core:mem"
-import "core:strconv"
 import "core:strings"
 import "core:testing"
 
@@ -67,10 +65,10 @@ day02_is_invalid_extended :: proc(number: uint) -> bool {
 	return false
 }
 
-day02_run :: proc(input: string, allocator: mem.Allocator) {
+day02_run :: proc(input: string, allocator: mem.Allocator) -> (i64, i64) {
 	remaining_input := input[:]
-	result: u64 = 0
-	result_extended: u64 = 0
+	result: i64 = 0
+	result_extended: i64 = 0
 	for len(remaining_input) > 0 {
 		comma_idx := strings.index(remaining_input, ",")
 		pid_range := remaining_input
@@ -87,18 +85,14 @@ day02_run :: proc(input: string, allocator: mem.Allocator) {
 		to_int := parse_uint_unsafe(pid_range[dash_idx + 1:])
 		for i := from_int; i <= to_int; i += 1 {
 			if day02_is_invalid(i) {
-				result += u64(i)
+				result += i64(i)
 			} else if day02_is_invalid_extended(i) {
-				result_extended += u64(i)
+				result_extended += i64(i)
 			}
 		}
 	}
 	result_extended += result
-	fmt.printf("[ %d, %d ]\n", result, result_extended)
-}
-
-day02_example :: proc(allocator: mem.Allocator) {
-	day02_run(string(#load("../inputs/example_day02.txt")), allocator)
+	return result, result_extended
 }
 
 @(test)
