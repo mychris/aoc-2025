@@ -5,6 +5,7 @@ import "core:mem"
 import "core:strings"
 import "core:testing"
 
+@(private = "file")
 day02_pow10 :: proc(i: uint) -> uint {
 	switch i {
 	case 0:
@@ -36,12 +37,14 @@ day02_pow10 :: proc(i: uint) -> uint {
 	return 0
 }
 
+@(private = "file")
 day02_is_invalid :: proc(number: uint) -> bool {
 	digits := count_digits_base_10(number)
 	p := day02_pow10(digits / 2)
 	return number / p == number % p
 }
 
+@(private = "file")
 day02_is_invalid_extended :: proc(number: uint) -> bool {
 	digits := count_digits_base_10(number)
 	p: uint = 1
@@ -122,5 +125,37 @@ day02_t2 :: proc(t: ^testing.T) {
 	}
 	for input in inputs {
 		testing.expectf(t, day02_is_invalid_extended(input), "%v should be invalid", input)
+	}
+}
+
+@(test)
+day02_example_input :: proc(t: ^testing.T) {
+	arena: mem.Dynamic_Arena
+	mem.dynamic_arena_init(&arena)
+	defer mem.dynamic_arena_destroy(&arena)
+	spec := &day_specs[2]
+
+	input := input_for_day(spec.day, true)
+	testing.expectf(t, len(input) > 0, "example_day%02d.txt input file not found", spec.day)
+	if !testing.failed(t) {
+		r1, r2 := spec.solve(input, mem.dynamic_arena_allocator(&arena))
+		testing.expect_value(t, r1, 1227775554)
+		testing.expect_value(t, r2, 4174379265)
+	}
+}
+
+@(test)
+day02_my_personal_input :: proc(t: ^testing.T) {
+	arena: mem.Dynamic_Arena
+	mem.dynamic_arena_init(&arena)
+	defer mem.dynamic_arena_destroy(&arena)
+	spec := &day_specs[2]
+
+	input := input_for_day(spec.day, false)
+	testing.expectf(t, len(input) > 0, "personal day%02d.txt input file not found", spec.day)
+	if !testing.failed(t) {
+		r1, r2 := spec.solve(input, mem.dynamic_arena_allocator(&arena))
+		testing.expect_value(t, r1, 21898734247)
+		testing.expect_value(t, r2, 28915664389)
 	}
 }

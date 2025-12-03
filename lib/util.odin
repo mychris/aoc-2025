@@ -4,8 +4,59 @@ package lib
 import "base:intrinsics"
 import "core:mem"
 import "core:strconv"
+import "core:strings"
+import "core:unicode"
 
-DayRun :: proc(input: string, allocator: mem.Allocator) -> (i64, i64)
+Day_Run :: proc(input: string, allocator: mem.Allocator) -> (i64, i64)
+
+Day_Spec :: struct {
+	day:   int,
+	name:  string,
+	solve: Day_Run,
+}
+
+/* Expects the files inputs/dayXX.txt and inpust/example_dayXX.txt
+ * where XX is the number of the day with a leading zero.
+ * E.g. inputs/day01.txt, inputs/example_day05.txt
+ */
+inputs := #load_directory("../inputs/")
+
+day_specs := []Day_Spec {
+	{0, "", nil},
+	{1, "Secret Entrance", day01_run},
+	{2, "Gift Shop", day02_run},
+	{3, "Lobby", day03_run},
+}
+
+input_for_day :: proc(day: int, example: bool) -> string {
+	for &input in inputs {
+		name := input.name
+		// check the prefix and remove it
+		if example && strings.has_prefix(name, "example_day") {
+			name = name[len("example_day"):]
+		} else if !example && strings.has_prefix(name, "day") {
+			name = name[len("day"):]
+		} else {
+			continue
+		}
+		// check the suffix and remove it
+		if strings.has_suffix(name, ".txt") {
+			name = name[:len(name) - len(".txt")]
+		} else {
+			continue
+		}
+		// now, only the number with 0 prefix must be left
+		if len(name) != 2 || !unicode.is_digit(rune(name[0])) || !unicode.is_digit(rune(name[1])) {
+			continue
+		}
+		d1, _ := strconv.digit_to_int(rune(name[0]))
+		d2, _ := strconv.digit_to_int(rune(name[1]))
+		if day == d1 * 10 + d2 {
+			return string(input.data)
+		}
+	}
+	return ""
+}
 
 parse_int_unsafe :: proc(s: string) -> int {
 	i, ok := strconv.parse_int(s)
@@ -19,7 +70,7 @@ parse_uint_unsafe :: proc(s: string) -> uint {
 	return i
 }
 
-count_digits_base_10 :: proc "contextless" (i: $T) -> uint where intrinsics.type_is_integer(T),
+count_digits_base_10 :: proc(i: $T) -> uint where intrinsics.type_is_integer(T),
 	intrinsics.type_is_unsigned(T) {
 	if i < 10 {return 1}
 	if i < 100 {return 2}
@@ -41,4 +92,14 @@ count_digits_base_10 :: proc "contextless" (i: $T) -> uint where intrinsics.type
 	if i < 1_000_000_000_000_000_000 {return 18}
 	if i < 10_000_000_000_000_000_000 {return 19}
 	return 20
+}
+
+string_to_int_arr :: proc(s: string, allocator := context.allocator) -> []int {
+	end := len(s)
+	res := make([]int, end, allocator)
+	for i := 0; i < end; i += 1 {
+		assert(s[i] >= '0' && s[i] <= '9')
+		res[i] = int(s[i] - '0')
+	}
+	return res
 }

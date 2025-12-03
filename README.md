@@ -24,7 +24,7 @@ The file `main.odin` implements a small entry point which handles
 argument parsing and invokes the solver for the respective day(s).  It
 requires the `inputs` directory to be populated with input files for
 each day, like `inputs/day01.txt` and `inputs/example_day03.txt`.  See
-the `main.odin` file for all input file names.
+the `lib/util.odin` file for all input file names.
 
 For each day, one file is present in the `lib` package.  Each day
 implements a `run` function.  `run` expects the input of the problem
