@@ -27,6 +27,7 @@ day_specs := []Day_Spec {
 	{2, "Gift Shop", day02_run},
 	{3, "Lobby", day03_run},
 	{4, "Printing Department", day04_run},
+	{5, "Cafeteria", day05_run},
 }
 
 input_for_day :: proc(day: int, example: bool) -> string {

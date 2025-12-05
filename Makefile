@@ -1,6 +1,5 @@
 
 ODIN_OPT := -microarch:native -o:speed
-#ODIN_OPT := -microarch:native -o:none
 #ODIN_VET := -vet -vet-style -vet-semicolon -vet-unused-imports -warnings-as-errors
 ODIN_VET := -strict-style
 ODIN_SANITIZE := -sanitize:memory
