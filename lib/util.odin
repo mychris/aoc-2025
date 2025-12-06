@@ -28,6 +28,7 @@ day_specs := []Day_Spec {
 	{3, "Lobby", day03_run},
 	{4, "Printing Department", day04_run},
 	{5, "Cafeteria", day05_run},
+	{6, "Trash Compactor", day06_run},
 }
 
 input_for_day :: proc(day: int, example: bool) -> string {
@@ -60,14 +61,30 @@ input_for_day :: proc(day: int, example: bool) -> string {
 	return ""
 }
 
-parse_int_unsafe :: proc(s: string) -> int {
-	i, ok := strconv.parse_int(s)
+parse_int_unsafe :: proc(str: string) -> int {
+	s := 0
+	e := len(str)
+	for s < e && str[s] == ' ' {
+		s += 1
+	}
+	for e > s && str[e - 1] == ' ' {
+		e -= 1
+	}
+	i, ok := strconv.parse_int(str)
 	ensure(ok)
 	return i
 }
 
-parse_uint_unsafe :: proc(s: string) -> uint {
-	i, ok := strconv.parse_uint(s)
+parse_uint_unsafe :: proc(str: string) -> uint {
+	s := 0
+	e := len(str)
+	for s < e && str[s] == ' ' {
+		s += 1
+	}
+	for e > s && str[e - 1] == ' ' {
+		e -= 1
+	}
+	i, ok := strconv.parse_uint(str[s:e])
 	ensure(ok)
 	return i
 }
