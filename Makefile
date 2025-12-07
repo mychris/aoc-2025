@@ -16,7 +16,7 @@ debug:
 run:
 	odin run . -o:none
 
-test:
+test check:
 	odin test . -all-packages -o:none -debug
 
 fmt:
@@ -25,4 +25,4 @@ fmt:
 clean:
 	rm -f aoc-2025
 
-.PHONY: all build run test fmt clean
+.PHONY: all build run test check fmt clean
