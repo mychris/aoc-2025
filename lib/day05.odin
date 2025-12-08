@@ -2,14 +2,14 @@
 package lib
 
 import "core:mem"
-import "core:slice"
+import "core:sort"
 import "core:strings"
 import "core:testing"
 
 @(private = "file")
 Range :: struct {
-	from: uint,
-	to:   uint,
+	from: int,
+	to:   int,
 }
 
 @(private = "file")
@@ -20,8 +20,8 @@ merge_fresh_ranges :: proc(db: ^[dynamic]Range) {
 	changed := true
 	for changed {
 		changed = false
-		slice.sort_by(db[:], proc(r1: Range, r2: Range) -> bool {
-			return r1.from > r2.from
+		sort.heap_sort_proc(db[:], proc(r1: Range, r2: Range) -> int {
+			return r2.from - r1.from
 		})
 		for len(db) > 0 && db[len(db) - 1].from > db[len(db) - 1].to {
 			pop(db)
@@ -35,13 +35,13 @@ merge_fresh_ranges :: proc(db: ^[dynamic]Range) {
 			}
 		}
 	}
-	slice.sort_by(db[:], proc(r1: Range, r2: Range) -> bool {
-		return r1.from < r2.from
+	sort.heap_sort_proc(db[:], proc(r1: Range, r2: Range) -> int {
+		return r1.from - r2.from
 	})
 }
 
 @(private = "file")
-is_ingredient_fresh :: proc(db: []Range, ingr: uint) -> bool {
+is_ingredient_fresh :: proc(db: []Range, ingr: int) -> bool {
 	for &entry in db {
 		if ingr >= entry.from && ingr <= entry.to {
 			return true
@@ -58,7 +58,7 @@ day05_run :: proc(input: string, allocator: mem.Allocator) -> (i64, i64) {
 	cnt_fresh: i64 = 0
 	cnt_fresh_ids: i64 = 0
 	fresh_ranges := make([dynamic]Range, 0, allocator)
-	ingredient_list := make([dynamic]uint, 0, allocator)
+	ingredient_list := make([dynamic]int, 0, allocator)
 	parse_db := true
 	for line in lines {
 		if parse_db {
@@ -68,8 +68,8 @@ day05_run :: proc(input: string, allocator: mem.Allocator) -> (i64, i64) {
 			}
 			dash_idx := strings.index(line, "-")
 			assert(dash_idx > 0)
-			from := parse_uint_unsafe(line[:dash_idx])
-			to := parse_uint_unsafe(line[dash_idx + 1:])
+			from := parse_int_unsafe(line[:dash_idx])
+			to := parse_int_unsafe(line[dash_idx + 1:])
 			if from > to {
 				from, to = to, from
 			}
@@ -78,7 +78,7 @@ day05_run :: proc(input: string, allocator: mem.Allocator) -> (i64, i64) {
 			if len(line) == 0 {
 				break
 			}
-			ingr := parse_uint_unsafe(line)
+			ingr := parse_int_unsafe(line)
 			append(&ingredient_list, ingr)
 		}
 	}
