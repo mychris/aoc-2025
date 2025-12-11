@@ -38,6 +38,7 @@ main :: proc() {
 		example: bool `usage:"Run the example instead of the input"`,
 	}
 	args := Args{}
+	args.day = make([dynamic]int, 0, 32)
 	defer delete(args.day)
 
 	style: flags.Parsing_Style = .Odin
