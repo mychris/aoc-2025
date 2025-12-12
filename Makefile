@@ -8,7 +8,9 @@ ODIN_FLAGS := $(ODIN_FLAGS) $(ODIN_VET) $(ODIN_SANITIZE) $(ODIN_OPT)
 ODIN_FLAGS := $(ODIN_FLAGS) -show-timings
 
 all build:
-	odin build . -build-mode:exe $(ODIN_FLAGS)
+	odin build . -build-mode:exe -out:aoc-2025 $(ODIN_FLAGS)
+
+aoc-2025: build
 
 debug:
 	odin build . -build-mode:exe -o:none -debug
