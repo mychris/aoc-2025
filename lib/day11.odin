@@ -27,7 +27,7 @@ day_11_s2 :: proc(from: string) -> i64 {
 	cache = make(map[Cache_Key]i64)
 	defer delete(cache)
 	dfs :: proc(cur: string, found_fft_in: bool, found_dac_in: bool) -> i64 {
-		k := Cache_Key{ cur, found_dac_in, found_fft_in }
+		k := Cache_Key{cur, found_dac_in, found_fft_in}
 		total, cache_ok := cache[k]
 		if cache_ok {
 			return total
