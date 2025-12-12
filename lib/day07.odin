@@ -7,11 +7,11 @@ import "core:testing"
 
 day07_run :: proc(input: string, allocator: mem.Allocator) -> (i64, i64) {
 	lines := strings.split_lines(input, allocator)
+	for len(lines) > 0 && len(lines[len(lines) - 1]) == 0 {
+		lines = lines[:len(lines) - 1]
+	}
 	if len(lines) == 0 {
 		return 0, 0
-	}
-	for len(lines[len(lines) - 1]) == 0 {
-		lines = lines[:len(lines) - 1]
 	}
 	split_count: i64 = 0
 	timeline: i64 = 0

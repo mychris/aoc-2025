@@ -58,6 +58,9 @@ parse :: proc(input_in: string, allocator: mem.Allocator) -> ([]Shape, []Region)
 }
 
 day12_run :: proc(input_in: string, allocator: mem.Allocator) -> (i64, i64) {
+	if len(input_in) == 0 {
+		return 0, 0
+	}
 	shapes, regions := parse(input_in, allocator)
 	r1: i64 = 0
 	for region in regions {
